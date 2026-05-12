@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Parking System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-circle">
+                    <i class="fas fa-parking"></i>
+                </div>
+                <h2>SmartPark<span class="dot">.</span></h2>
+            </div>
+            
+            <p class="nav-label">MAIN MENU</p>
+            <ul class="nav-links">
+                <li class="nav-item active" data-target="dashboard">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </li>
+                <li class="nav-item" data-target="map">
+                    <i class="fas fa-map"></i>
+                    <span>Parking Map</span>
+                </li>
+                <!-- Only visible in Admin Mode -->
+                <li class="nav-item admin-only" data-target="admin-panel">
+                    <i class="fas fa-cogs"></i>
+                    <span>Admin Panel</span>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <div class="mode-toggle">
+                    <span class="mode-label" id="current-mode-label">User Mode</span>
+                    <label class="switch">
+                        <input type="checkbox" id="mode-switch">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="topbar">
+                <div class="page-context">
+                    <h1 id="page-title">Dashboard Overview</h1>
+                    <p class="subtitle" id="page-subtitle">Real-time status of your parking infrastructure.</p>
+                </div>
+                <div class="topbar-actions">
+                    <div class="time-display" id="current-time">00:00:00</div>
+                </div>
+            </header>
+
+            <!-- Dashboard View -->
+            <section id="dashboard" class="view-section active">
+                <div class="stats-grid">
+                    <div class="stat-card total-card">
+                        <div class="stat-header">
+                            <i class="fas fa-layer-group stat-icon"></i>
+                            <h3>Total Capacity</h3>
+                        </div>
+                        <div class="stat-body">
+                            <span class="stat-number" id="global-total">0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card empty-card">
+                        <div class="stat-header">
+                            <i class="fas fa-check-circle stat-icon"></i>
+                            <h3>Available</h3>
+                        </div>
+                        <div class="stat-body">
+                            <span class="stat-number" id="global-empty">0</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card occupied-card">
+                        <div class="stat-header">
+                            <i class="fas fa-car stat-icon"></i>
+                            <h3>Occupied</h3>
+                        </div>
+                        <div class="stat-body">
+                            <span class="stat-number" id="global-occupied">0</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card reserved-card">
+                        <div class="stat-header">
+                            <i class="fas fa-calendar-check stat-icon"></i>
+                            <h3>Reserved</h3>
+                        </div>
+                        <div class="stat-body">
+                            <span class="stat-number" id="global-reserved">0</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="dashboard-banner">
+                    <div class="banner-content">
+                        <h2>Explore the Parking Map</h2>
+                        <p>Users can view availability and book slots. Admins can manually override statuses.</p>
+                        <button class="primary-btn" onclick="document.querySelector('[data-target=\'map\']').click()">
+                            Open Map View <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                    <div class="banner-icon">
+                        <i class="fas fa-map-marked-alt"></i>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Interactive Map View -->
+            <section id="map" class="view-section">
+                <div class="map-header-panel">
+                    <div class="floor-selector-wrapper">
+                        <label for="floor-select">Select Floor / Area</label>
+                        <div class="custom-select">
+                            <select id="floor-select">
+                                <!-- Populated by JS -->
+                            </select>
+                            <i class="fas fa-chevron-down select-icon"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="area-stats-display">
+                        <div class="area-stat-item empty-text">
+                            <span class="area-stat-label">Available</span>
+                            <span class="area-stat-value" id="area-empty-count">0</span>
+                        </div>
+                        <div class="area-stat-item occupied-text">
+                            <span class="area-stat-label">Occupied</span>
+                            <span class="area-stat-value" id="area-occupied-count">0</span>
+                        </div>
+                        <div class="area-stat-item reserved-text">
+                            <span class="area-stat-label">Reserved</span>
+                            <span class="area-stat-value" id="area-reserved-count">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="map-visual-container">
+                    <div class="map-legend">
+                        <div class="legend-item"><div class="legend-color empty-bg"></div> Available</div>
+                        <div class="legend-item"><div class="legend-color occupied-bg"></div> Occupied</div>
+                        <div class="legend-item"><div class="legend-color reserved-bg"></div> Reserved</div>
+                    </div>
+                    
+                    <div class="parking-layout" id="parking-layout">
+                        <!-- Slots injected by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Admin Panel View -->
+            <section id="admin-panel" class="view-section admin-only">
+                <div class="admin-grid">
+                    
+                    <!-- Floor Management -->
+                    <div class="admin-card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-building"></i> Manage Floors & Areas</h2>
+                        </div>
+                        <div class="card-body">
+                            <form id="add-floor-form" class="admin-form">
+                                <div class="input-group">
+                                    <input type="text" id="new-floor-name" placeholder="New Floor Name (e.g., Basement 1)" required>
+                                    <button type="submit" class="action-btn add-btn"><i class="fas fa-plus"></i> Add</button>
+                                </div>
+                            </form>
+                            <div class="list-container">
+                                <ul id="admin-floor-list" class="admin-list">
+                                    <!-- Populated by JS -->
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Slot Management -->
+                    <div class="admin-card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-border-all"></i> Manage Slots</h2>
+                        </div>
+                        <div class="card-body">
+                            <form id="add-slot-form" class="admin-form">
+                                <select id="slot-floor-select" required>
+                                    <!-- Populated by JS -->
+                                </select>
+                                <div class="input-group">
+                                    <input type="text" id="new-slot-name" placeholder="Slot Name (e.g., A1, VIP-2)" required>
+                                    <button type="submit" class="action-btn add-btn"><i class="fas fa-plus"></i> Add</button>
+                                </div>
+                            </form>
+                            <div class="list-container">
+                                <ul id="admin-slot-list" class="admin-list">
+                                    <!-- Populated by JS based on selected floor above -->
+                                    <li class="empty-state">Select a floor to manage its slots.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Booking Modal (User Action) -->
+    <div class="modal-overlay" id="booking-modal">
+        <div class="modal-box">
+            <button class="close-modal"><i class="fas fa-times"></i></button>
+            <div class="modal-header">
+                <h2>Book Parking Slot</h2>
+                <p>Reserve <strong id="book-slot-name">A1</strong></p>
+            </div>
+            <div class="modal-body">
+                <form id="booking-form">
+                    <div class="form-group">
+                        <label>Duration (Minutes)</label>
+                        <input type="number" id="booking-duration" min="1" max="1440" value="60" required>
+                    </div>
+                    <button type="submit" class="primary-btn full-width">Confirm Booking</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Status Override Modal (Admin Action) -->
+    <div class="modal-overlay" id="override-modal">
+        <div class="modal-box">
+            <button class="close-modal"><i class="fas fa-times"></i></button>
+            <div class="modal-header">
+                <h2>Admin Override</h2>
+                <p>Manually update status for <strong id="override-slot-name">A1</strong></p>
+            </div>
+            <div class="modal-body">
+                <div class="override-actions">
+                    <button class="status-btn btn-empty" data-status="empty">Set Available</button>
+                    <button class="status-btn btn-occupied" data-status="occupied">Set Occupied</button>
+                    <button class="status-btn btn-reserved" data-status="reserved">Set Reserved</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
